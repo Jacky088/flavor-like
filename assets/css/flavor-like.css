@@ -2328,3 +2328,79 @@ button.flavor_like_btn.flavor_like_btn_is_active {
   visibility: visible !important;
   opacity: 1 !important;
 }
+
+/* ==========================================================================
+   Scheme A: Glass & Specular Texture + Odometer Counter (1.1.1)
+   ========================================================================== */
+.flavorlike:not(.flavorlike-animated-heart) .flavor_like_general_class {
+  backdrop-filter: blur(12px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.08),
+    0 4px 14px -2px rgba(15, 23, 42, 0.14) !important;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, filter 0.25s ease !important;
+}
+
+.flavorlike:not(.flavorlike-animated-heart) .flavor_like_general_class::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.42) 50%, transparent 70%) !important;
+  background-size: 220% 100% !important;
+  background-position: 140% 0 !important;
+  transition: background-position 0.65s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+.flavorlike:not(.flavorlike-animated-heart) .flavor_like_general_class:hover {
+  transform: translateY(-2px) scale(1.02) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.68),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.1),
+    0 10px 22px -4px rgba(15, 23, 42, 0.22) !important;
+}
+
+.flavorlike:not(.flavorlike-animated-heart) .flavor_like_general_class:hover::before {
+  background-position: -60% 0 !important;
+}
+
+.flavorlike:not(.flavorlike-animated-heart) .flavor_like_general_class:active {
+  transform: scale(0.94) !important;
+}
+
+.flavorlike .count-box {
+  font-variant-numeric: tabular-nums !important;
+  overflow: hidden !important;
+}
+
+@keyframes flavorLikeCountFlipIn {
+  0% {
+    transform: translateY(70%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.flavorlike .count-box.flavor-like-count-flip {
+  animation: flavorLikeCountFlipIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flavorlike:not(.flavorlike-animated-heart) .flavor_like_general_class,
+  .flavorlike:not(.flavorlike-animated-heart) .flavor_like_general_class::before,
+  .flavorlike .count-box.flavor-like-count-flip,
+  .flavor-like-animating,
+  .flavor_like_general_class.flavor-like-animating,
+  .flavor-like-burst-effect .burst-ring,
+  .flavor-like-burst-effect .burst-spark,
+  .flavor-like-float-bubble {
+    animation: none !important;
+    transition: none !important;
+  }
+}

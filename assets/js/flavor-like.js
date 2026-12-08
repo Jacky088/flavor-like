@@ -1,4 +1,4 @@
-/*! Flavor Like - v1.1.0
+/*! Flavor Like - v1.1.1
  *  https://github.com/Jacky088/flavor-like
  *  Jacky088 2026;
  */
@@ -1426,6 +1426,9 @@
       forEachElement(this.counterElement, (element) => {
         element.setAttribute("data-flavor-like-counter-value", counterValue);
         element.innerHTML = counterValue;
+        element.classList.remove("flavor-like-count-flip");
+        void element.offsetWidth;
+        element.classList.add("flavor-like-count-flip");
       });
 
       const buttonEl = getSingleElement(this.buttonElement);

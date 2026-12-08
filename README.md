@@ -3,7 +3,7 @@
 [![WordPress](https://img.shields.io/badge/WordPress-6.3+-blue.svg)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-7.4+-777BB4.svg)](https://php.net/)
 [![License](https://img.shields.io/badge/License-GPL--2.0+-green.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
-[![Version](https://img.shields.io/badge/Version-1.1.0-orange.svg)]()
+[![Version](https://img.shields.io/badge/Version-1.1.1-orange.svg)]()
 
 WordPress 轻量高颜值点赞插件。原生 JS 驱动零依赖，内置 10 款现代化胶囊样式、Bilibili 风格微动效、数据统计看板与并发安全防护。
 
@@ -100,6 +100,11 @@ if ( function_exists( 'flavor_like_get_post_likes' ) ) {
 ---
 
 ## 📝 更新日志
+
+### 1.1.1
+- **安全加固**：修复短代码属性未转义与模板 `extract()` 变量覆盖风险，统一模板属性转义输出。
+- **权限校验**：为前台点赞与点赞者列表接口新增目标实体存在性与可读性校验；补齐后台本地化接口 Nonce 校验。
+- **代码优化**：抽取公共模板渲染函数消除重复代码，清理遗留 Pro 引用，优化生产环境静态资源版本号策略。
 
 ### 1.1.0
 - **样式与动效**：重构 10 款现代矢量胶囊按钮体系，加入 Bilibili 风格微交互动效。

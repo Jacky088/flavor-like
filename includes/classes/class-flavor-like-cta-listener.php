@@ -70,6 +70,10 @@ final class flavor_like_cta_listener extends flavor_like_ajax_listener_base {
 				throw new \Exception( esc_html__( 'Invalid item type.', 'flavor-like' ) );
 			}
 
+			if ( ! $this->isValidTargetEntity( $this->settings_type->getItemType(), $this->data['id'] ) ) {
+				throw new \Exception( flavor_like_setting_repo::getValidationNotice() );
+			}
+
 			// Acquire lock
 			$lock_name = flavor_like_acquire_lock( $this->data['type'], $this->data['id'] );
 			if ( false === $lock_name ) {

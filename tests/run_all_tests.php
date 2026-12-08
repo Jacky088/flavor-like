@@ -1,6 +1,6 @@
 <?php
 /**
- * Flavor Like 1.1.0 Comprehensive Local Test Suite.
+ * Flavor Like 1.1.1 Comprehensive Local Test Suite.
  */
 
 require_once __DIR__ . '/bootstrap.php';
@@ -46,6 +46,7 @@ class FlavorLikeTestSuite {
 		$this->test_fixed_admin_menu_on_scroll();
 		$this->test_orthogonal_two_dimensional_display_control();
 		$this->test_build_pipeline_and_release_metadata();
+		$this->test_security_hardening_111();
 		$this->summary();
 	}
 
@@ -54,16 +55,16 @@ class FlavorLikeTestSuite {
 		$this->section( '1. Version & Metadata Verification' );
 
 		$this->assert( defined( 'FLAVOR_LIKE_VERSION' ), 'FLAVOR_LIKE_VERSION is defined' );
-		$this->assert( FLAVOR_LIKE_VERSION === '1.1.0', 'FLAVOR_LIKE_VERSION is 1.1.0', 'Current: ' . FLAVOR_LIKE_VERSION );
+		$this->assert( FLAVOR_LIKE_VERSION === '1.1.1', 'FLAVOR_LIKE_VERSION is 1.1.1', 'Current: ' . FLAVOR_LIKE_VERSION );
 
 		$main_file_content = file_get_contents( FLAVOR_LIKE_DIR . 'flavor-like.php' );
-		$this->assert( preg_match( '/\*\s*Version:\s*1\.1\.0/', $main_file_content ) === 1, 'Header Version in flavor-like.php is 1.1.0' );
+		$this->assert( preg_match( '/\*\s*Version:\s*1\.1\.1/', $main_file_content ) === 1, 'Header Version in flavor-like.php is 1.1.1' );
 
 		$pkg = json_decode( file_get_contents( FLAVOR_LIKE_DIR . 'package.json' ), true );
-		$this->assert( isset( $pkg['version'] ) && $pkg['version'] === '1.1.0', 'package.json version is 1.1.0', 'Current: ' . ( $pkg['version'] ?? 'none' ) );
+		$this->assert( isset( $pkg['version'] ) && $pkg['version'] === '1.1.1', 'package.json version is 1.1.1', 'Current: ' . ( $pkg['version'] ?? 'none' ) );
 
 		$readme = file_get_contents( FLAVOR_LIKE_DIR . 'README.md' );
-		$this->assert( strpos( $readme, '### 1.1.0' ) !== false, 'README.md contains 1.1.0 changelog section' );
+		$this->assert( strpos( $readme, '### 1.1.1' ) !== false, 'README.md contains 1.1.1 changelog section' );
 	}
 
 	private function reset_ip_cache() {
@@ -413,7 +414,7 @@ class FlavorLikeTestSuite {
 
 		$admin_css = file_get_contents( FLAVOR_LIKE_DIR . 'admin/assets/css/admin.css' );
 		$this->assert( strpos( $admin_css, '#2563EB' ) !== false, 'admin.css contains SaaS Blue #2563EB' );
-		$this->assert( strpos( $admin_css, 'menu-icon.svg?ver=1.1.0' ) !== false, 'admin.css references versioned menu-icon.svg?ver=1.1.0' );
+		$this->assert( strpos( $admin_css, 'menu-icon.svg?ver=1.1.1' ) !== false, 'admin.css references versioned menu-icon.svg?ver=1.1.1' );
 
 		$admin_assets_code = file_get_contents( FLAVOR_LIKE_ADMIN_DIR . '/classes/class-flavor-like-admin-assets.php' );
 		$this->assert( strpos( $admin_assets_code, 'logo.svg?ver=' ) !== false, 'OptiwichConfig logo has cache-busting version parameter' );
@@ -695,9 +696,11 @@ class FlavorLikeTestSuite {
 		if ( ! function_exists( 'flavor_like_localization_api' ) ) {
 			require_once FLAVOR_LIKE_ADMIN_DIR . '/admin-ajax.php';
 		}
+		$_REQUEST['_ajax_nonce'] = wp_create_nonce( FLAVOR_LIKE_SLUG );
 		ob_start();
 		flavor_like_localization_api();
 		$api_json = ob_get_clean();
+		unset( $_REQUEST['_ajax_nonce'] );
 		$api_dict = json_decode( $api_json, true );
 		$this->assert( isset( $api_dict['Posts'] ) && $api_dict['Posts'] === '文章', 'Localization API maps Posts to 文章' );
 		$this->assert( isset( $api_dict['Logs'] ) && $api_dict['Logs'] === '日志', 'Localization API maps Logs to 日志' );
@@ -960,9 +963,9 @@ class FlavorLikeTestSuite {
 
 		// 5. Version headers no longer carry upstream 5.2.0 leftovers
 		$bundle = file_get_contents( FLAVOR_LIKE_DIR . 'assets/js/flavor-like.js' );
-		$this->assert( strpos( $bundle, 'Flavor Like - v1.1.0' ) !== false, 'JS bundle header reports v1.1.0' );
+		$this->assert( strpos( $bundle, 'Flavor Like - v1.1.1' ) !== false, 'JS bundle header reports v1.1.1' );
 		$pot = file_get_contents( FLAVOR_LIKE_DIR . 'languages/flavor-like.pot' );
-		$this->assert( strpos( $pot, 'Project-Id-Version: Flavor Like 1.1.0' ) !== false, 'POT Project-Id-Version is 1.1.0' );
+		$this->assert( strpos( $pot, 'Project-Id-Version: Flavor Like 1.1.1' ) !== false, 'POT Project-Id-Version is 1.1.1' );
 
 		// 6. Hand-maintained interaction features survive the build
 		$this->assert( strpos( $bundle, 'flavor-like-busy' ) !== false, 'JS bundle keeps busy-state click locking' );
@@ -976,6 +979,61 @@ class FlavorLikeTestSuite {
 		$this->assert( strpos( $zip_script, 'npm run build:blocks' ) !== false, 'build-zip.ps1 builds blocks before packaging' );
 	}
 
+	// 21. Security Hardening & 1.1.1 Cleanup Suite
+	private function test_security_hardening_111() {
+		$this->section( '21. Security Hardening & 1.1.1 Cleanup Suite' );
+
+		$templates_src = file_get_contents( FLAVOR_LIKE_INC_DIR . '/functions/templates.php' );
+		$this->assert( strpos( $templates_src, 'extract(' ) === false, 'templates.php no longer uses extract()' );
+		$this->assert( function_exists( 'flavor_like_render_button_template' ), 'flavor_like_render_button_template shared helper exists' );
+
+		$xss_html = flavor_like_set_default_template( array(
+			'ID'                    => 99,
+			'type'                  => 'post',
+			'style'                 => 'default',
+			'wrapper_class'         => '"><script>alert(1)</script>',
+			'attributes'            => '',
+			'general_class'         => 'flavor_like_general_class',
+			'button_class'          => 'flavor_like_btn',
+			'button_text'           => '点赞',
+			'up_vote_inner_text'    => '',
+			'display_counters'      => true,
+			'formatted_total_likes' => '5',
+			'display_likers'        => '',
+			'likers_style'          => 'popover',
+		) );
+		$this->assert( strpos( $xss_html, '<script>' ) === false, 'Template escapes XSS payload in wrapper_class' );
+
+		$shortcodes_src = file_get_contents( FLAVOR_LIKE_INC_DIR . '/hooks/shortcodes.php' );
+		$this->assert( strpos( $shortcodes_src, "array_map('esc_sql'" ) === false, 'shortcodes.php no longer misuses esc_sql on default_args' );
+		$this->assert( strpos( $shortcodes_src, 'sanitize_html_class' ) !== false, 'shortcodes.php sanitizes wrapper_class with sanitize_html_class' );
+
+		$admin_ajax_src = file_get_contents( FLAVOR_LIKE_ADMIN_DIR . '/admin-ajax.php' );
+		$this->assert(
+			preg_match( '/function flavor_like_localization_api\(\)\s*\{[^}]*flavor_like_is_valid_nonce/s', $admin_ajax_src ) === 1,
+			'flavor_like_localization_api enforces flavor_like_is_valid_nonce'
+		);
+
+		$base_listener_src   = file_get_contents( FLAVOR_LIKE_INC_DIR . '/classes/class-flavor-like-ajax-listener-base.php' );
+		$cta_listener_src    = file_get_contents( FLAVOR_LIKE_INC_DIR . '/classes/class-flavor-like-cta-listener.php' );
+		$voters_listener_src = file_get_contents( FLAVOR_LIKE_INC_DIR . '/classes/class-flavor-like-voters-listener.php' );
+		$this->assert( strpos( $base_listener_src, 'function isValidTargetEntity' ) !== false, 'Base AJAX listener defines isValidTargetEntity()' );
+		$this->assert( strpos( $cta_listener_src, 'isValidTargetEntity(' ) !== false, 'CTA listener validates target entity' );
+		$this->assert( strpos( $voters_listener_src, 'isValidTargetEntity(' ) !== false, 'Voters listener validates target entity' );
+
+		$blocks_src = file_get_contents( FLAVOR_LIKE_INC_DIR . '/blocks/index.php' );
+		$this->assert( strpos( $blocks_src, 'FLAVOR_LIKE_PRO_VERSION' ) === false, 'blocks/index.php removed legacy FLAVOR_LIKE_PRO_VERSION references' );
+
+		$front_css = file_get_contents( FLAVOR_LIKE_DIR . 'assets/css/flavor-like.css' );
+		$front_min_css = file_get_contents( FLAVOR_LIKE_DIR . 'assets/css/flavor-like.min.css' );
+		$front_js = file_get_contents( FLAVOR_LIKE_DIR . 'assets/js/flavor-like.js' );
+		$front_min_js = file_get_contents( FLAVOR_LIKE_DIR . 'assets/js/flavor-like.min.js' );
+		$this->assert( strpos( $front_css, 'flavorLikeCountFlipIn' ) !== false, 'flavor-like.css includes Scheme A odometer flip keyframe' );
+		$this->assert( strpos( $front_min_css, 'flavorLikeCountFlipIn' ) !== false, 'flavor-like.min.css includes Scheme A odometer flip keyframe' );
+		$this->assert( strpos( $front_js, 'flavor-like-count-flip' ) !== false, 'flavor-like.js triggers flavor-like-count-flip animation' );
+		$this->assert( strpos( $front_min_js, 'flavor-like-count-flip' ) !== false, 'flavor-like.min.js triggers flavor-like-count-flip animation' );
+	}
+
 	// Summary
 	private function summary() {
 		echo "\n======================================================\n";
@@ -987,7 +1045,7 @@ class FlavorLikeTestSuite {
 		echo "======================================================\n";
 
 		if ( $this->failed === 0 ) {
-			echo "\n  >>> ALL TESTS PASSED! FLAVOR LIKE 1.1.0 IS FULLY OPERATIONAL. <<<\n\n";
+			echo "\n  >>> ALL TESTS PASSED! FLAVOR LIKE 1.1.1 IS FULLY OPERATIONAL. <<<\n\n";
 			exit( 0 );
 		} else {
 			echo "\n  >>> SOME TESTS FAILED! PLEASE REVIEW FAILURES ABOVE. <<<\n\n";

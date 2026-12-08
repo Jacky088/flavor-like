@@ -3,7 +3,7 @@
  * Plugin Name:       Flavor Like
  * Plugin URI:        https://github.com/Jacky088/flavor-like
  * Description:       为 WordPress 添加一键点赞按钮。内置统计仪表盘、热门内容排行和隐私工具，几分钟即可完成设置。
- * Version:           1.1.0
+ * Version:           1.1.1
  * Author:            木木
  * Author URI:        https://github.com/Jacky088
  * Requires PHP:      7.4
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // Do not change these values
 define( 'FLAVOR_LIKE_PLUGIN_URI'   , 'https://github.com/Jacky088/flavor-like' 	);
-define( 'FLAVOR_LIKE_VERSION'      , '1.1.0' 					 		    	);
+define( 'FLAVOR_LIKE_VERSION'      , '1.1.1' 					 		    	);
 define( 'FLAVOR_LIKE_DB_VERSION'   , '2.5' 					 	 			);
 define( 'FLAVOR_LIKE_SLUG'         , 'flavor-like' 					 			);
 define( 'FLAVOR_LIKE_NAME'         , 'Flavor Like'	    						);
@@ -89,7 +89,7 @@ function flavor_like_custom_plugin_info( $result, $action, $args ) {
 	$plugin_info->requires_php  = '7.4';
 	$plugin_info->sections      = array(
 		'description' => '为 WordPress 添加一键点赞按钮。内置统计仪表盘、热门内容排行和隐私工具，几分钟即可完成设置。',
-		'changelog'   => '<h4>1.1.0</h4><p>视觉与交互体验大版本升级：全新 SaaS 蓝色系后台视觉、严格对称左右边距、模板卡片尺寸放大自适应、内置全新「脉冲心动 (Pulse Heart)」矢量 Logo 及插件目录纯线条图标、前台点赞微交互动画与代码加固。</p><h4>1.0.0</h4><p>初始版本 - 基于 Flavor Like 修改，全面汉化，移除 Pro 功能。</p>',
+		'changelog'   => '<h4>1.1.1</h4><p>安全加固与代码优化：修复短代码属性未转义与模板变量覆盖风险、新增点赞/查看接口目标实体存在性与可见性校验、补齐后台本地化接口 Nonce 校验、清理遗留 Pro 引用并优化静态资源版本控制。</p><h4>1.1.0</h4><p>视觉与交互体验大版本升级：全新 SaaS 蓝色系后台视觉、严格对称左右边距、模板卡片尺寸放大自适应、内置全新「脉冲心动 (Pulse Heart)」矢量 Logo 及插件目录纯线条图标、前台点赞微交互动画与代码加固。</p><h4>1.0.0</h4><p>初始版本 - 基于 Flavor Like 修改，全面汉化，移除 Pro 功能。</p>',
 	);
 	return $plugin_info;
 }

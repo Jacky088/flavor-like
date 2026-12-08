@@ -100,7 +100,7 @@ if ( ! class_exists( 'Flavor_Like_Deactivation_Feedback' ) ) {
 			}
 
 			$js_path = FLAVOR_LIKE_ADMIN_DIR . '/assets/js/deactivation-feedback.js';
-			$js_ver  = file_exists( $js_path ) ? (string) filemtime( $js_path ) : FLAVOR_LIKE_VERSION;
+			$js_ver  = ( defined( 'WP_DEBUG' ) && WP_DEBUG && file_exists( $js_path ) ) ? (string) filemtime( $js_path ) : FLAVOR_LIKE_VERSION;
 
 			wp_enqueue_script(
 				self::SCRIPT_HANDLE,

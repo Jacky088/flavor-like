@@ -78,4 +78,53 @@ abstract class flavor_like_ajax_listener_base{
 	protected function response( $response ){
 		return wp_send_json_success( $response );
 	}
+
+	/**
+	 * Verify that the target entity exists and is readable by the current visitor.
+	 *
+	 * @param string $item_type Resolved item type (e.g. 'post', 'comment', 'topic', 'activity').
+	 * @param int    $item_id   Target item ID.
+	 * @return bool
+	 */
+	protected function isValidTargetEntity( $item_type, $item_id ) {
+		$item_id = absint( $item_id );
+		if ( $item_id <= 0 ) {
+			return false;
+		}
+
+		$is_valid = true;
+
+		switch ( $item_type ) {
+			case 'post':
+			case 'topic':
+				if ( function_exists( 'get_post' ) ) {
+					$post = get_post( $item_id );
+					if ( ! $post ) {
+						$is_valid = false;
+					} else {
+						$status = isset( $post->post_status ) ? $post->post_status : '';
+						if ( 'publish' !== $status && 'inherit' !== $status ) {
+							$is_valid = function_exists( 'current_user_can' ) && current_user_can( 'read_post', $item_id );
+						}
+					}
+				}
+				break;
+
+			case 'comment':
+				if ( function_exists( 'get_comment' ) ) {
+					$comment = get_comment( $item_id );
+					if ( ! $comment ) {
+						$is_valid = false;
+					} elseif ( function_exists( 'wp_get_comment_status' ) ) {
+						$c_status = wp_get_comment_status( $comment );
+						if ( 'approved' !== $c_status ) {
+							$is_valid = function_exists( 'current_user_can' ) && current_user_can( 'moderate_comments' );
+						}
+					}
+				}
+				break;
+		}
+
+		return (bool) apply_filters( 'flavor_like_validate_target_entity', $is_valid, $item_type, $item_id );
+	}
 }

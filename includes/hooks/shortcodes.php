@@ -29,16 +29,20 @@ if( ! function_exists( 'flavor_like_shortcode' ) ){
 		);
 
 		// Sanitize and filter the attributes
-		$args = shortcode_atts( array_map('esc_attr', $default_args), $atts );
+		$args = shortcode_atts( $default_args, $atts, 'flavor_like' );
+
+		$wrapper_classes = array_filter(
+			array_map( 'sanitize_html_class', preg_split( '/\s+/', (string) $args['wrapper_class'] ) )
+		);
 
 		// Prepare the attributes for filtering
 		$attributes = array(
-			'for'           => $args['for'],
-			'id'            => $args['id'],
-			'slug'          => $args['slug'],
-			'style'         => $args['style'],
-			'button_type'   => $args['button_type'],
-			'wrapper_class' => $args['wrapper_class']
+			'for'           => sanitize_key( $args['for'] ),
+			'id'            => '' !== $args['id'] ? absint( $args['id'] ) : '',
+			'slug'          => sanitize_key( $args['slug'] ),
+			'style'         => sanitize_key( $args['style'] ),
+			'button_type'   => sanitize_key( $args['button_type'] ),
+			'wrapper_class' => implode( ' ', $wrapper_classes ),
 		);
 
 		if( empty( $attributes['id'] ) ){
@@ -100,15 +104,15 @@ if( ! function_exists( 'flavor_like_counter_shortcode' ) ){
         );
 
         // Sanitize and filter the attributes
-        $args = shortcode_atts( array_map('esc_sql', $default_args), $atts );
+        $args = shortcode_atts( $default_args, $atts, 'flavor_like_counter' );
 
         // Prepare the attributes for filtering
         $attributes = array(
-            'id'         => $args['id'],
-            'type'       => $args['type'],
-            'status'     => $args['status'],
-            'date_range' => $args['date_range'],
-            'past_time'  => $args['past_time']
+            'id'         => '' !== $args['id'] ? absint( $args['id'] ) : '',
+            'type'       => sanitize_key( $args['type'] ),
+            'status'     => sanitize_key( $args['status'] ),
+            'date_range' => sanitize_text_field( $args['date_range'] ),
+            'past_time'  => '' !== $args['past_time'] ? absint( $args['past_time'] ) : ''
         );
 
         // Validate the "status" attribute
@@ -169,7 +173,12 @@ if( ! function_exists( 'flavor_like_likers_box_shortcode' ) ){
         );
 
         // Sanitize and filter the attributes
-        $args = shortcode_atts( array_map('esc_sql', $default_args), $atts );
+        $args = shortcode_atts( $default_args, $atts, 'flavor_like_likers_box' );
+        $args['id']          = '' !== $args['id'] ? absint( $args['id'] ) : '';
+        $args['type']        = sanitize_key( $args['type'] );
+        $args['counter']     = absint( $args['counter'] );
+        $args['style']       = sanitize_key( $args['style'] );
+        $args['avatar_size'] = absint( $args['avatar_size'] );
 
         // Validate the "type" attribute
         $allowed_types = array('post', 'comment', 'activity','topic');

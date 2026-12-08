@@ -109,8 +109,9 @@ if ( ! class_exists( 'Flavor_Like_Activation_Pointer' ) ) {
 
 			$css_path = FLAVOR_LIKE_ADMIN_DIR . '/assets/css/activation-pointer.css';
 			$js_path  = FLAVOR_LIKE_ADMIN_DIR . '/assets/js/activation-pointer.js';
-			$css_ver  = file_exists( $css_path ) ? (string) filemtime( $css_path ) : FLAVOR_LIKE_VERSION;
-			$js_ver   = file_exists( $js_path ) ? (string) filemtime( $js_path ) : FLAVOR_LIKE_VERSION;
+			$is_debug = defined( 'WP_DEBUG' ) && WP_DEBUG;
+			$css_ver  = ( $is_debug && file_exists( $css_path ) ) ? (string) filemtime( $css_path ) : FLAVOR_LIKE_VERSION;
+			$js_ver   = ( $is_debug && file_exists( $js_path ) ) ? (string) filemtime( $js_path ) : FLAVOR_LIKE_VERSION;
 
 			wp_enqueue_style(
 				self::STYLE_HANDLE,

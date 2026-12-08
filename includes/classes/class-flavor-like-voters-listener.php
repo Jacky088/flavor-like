@@ -45,6 +45,10 @@ final class flavor_like_voters_listener extends flavor_like_ajax_listener_base {
 				throw new \Exception( esc_html__( 'Invalid item type.', 'flavor-like' ) );
 			}
 
+			if ( ! $this->isValidTargetEntity( $this->settings_type->getItemType(), $this->data['id'] ) ) {
+				throw new \Exception( esc_html__( 'Permission denied.', 'flavor-like' ) );
+			}
+
 			$template = flavor_like_get_likers_template_for_type(
 				$this->settings_type->getItemType(),
 				$this->data['id'],

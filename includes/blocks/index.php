@@ -110,13 +110,6 @@ function flavor_like_block_enqueue_frontend_styles() {
 		$assets = new flavor_like_frontend_assets();
 		$assets->load_styles();
 	}
-
-	// Enqueue Pro version CSS if Pro exists
-	if ( defined( 'FLAVOR_LIKE_PRO_VERSION' ) && defined( 'FLAVOR_LIKE_PRO_PUBLIC_URL' ) && defined( 'FLAVOR_LIKE_PRO_DOMAIN' ) ) {
-		if ( ! wp_style_is( FLAVOR_LIKE_PRO_DOMAIN, 'enqueued' ) && ! wp_style_is( FLAVOR_LIKE_PRO_DOMAIN, 'registered' ) ) {
-			wp_enqueue_style( FLAVOR_LIKE_PRO_DOMAIN, FLAVOR_LIKE_PRO_PUBLIC_URL . '/assets/css/flavor-like-pro.min.css', array( FLAVOR_LIKE_SLUG ), FLAVOR_LIKE_PRO_VERSION );
-		}
-	}
 }
 
 /**
@@ -186,40 +179,6 @@ function flavor_like_get_iframe_init_script() {
  * Only enqueues if not already enqueued by class-flavor-like-frontend-assets
  */
 function flavor_like_block_enqueue_frontend_scripts() {
-	// Handle Pro version first (Pro >= 1.5.3 includes free scripts, so use Pro instead)
-	if ( defined( 'FLAVOR_LIKE_PRO_VERSION' ) && defined( 'FLAVOR_LIKE_PRO_PUBLIC_URL' ) && defined( 'FLAVOR_LIKE_PRO_DOMAIN' ) ) {
-		if ( version_compare( FLAVOR_LIKE_PRO_VERSION, '1.5.3', '>=' ) ) {
-			// Check if Pro script already enqueued
-			if ( wp_script_is( FLAVOR_LIKE_PRO_DOMAIN, 'enqueued' ) || wp_script_is( FLAVOR_LIKE_PRO_DOMAIN, 'registered' ) ) {
-				// Still add initialization script even if already enqueued
-				wp_add_inline_script( FLAVOR_LIKE_PRO_DOMAIN, flavor_like_get_iframe_init_script(), 'after' );
-				return;
-			}
-
-			// Use minified version (Pro uses DEV comments, but we'll use minified for consistency)
-			wp_enqueue_script( FLAVOR_LIKE_PRO_DOMAIN, FLAVOR_LIKE_PRO_PUBLIC_URL . '/assets/js/flavor-like-pro.min.js', array(), FLAVOR_LIKE_PRO_VERSION, true );
-
-			// Match Pro's exact localization logic
-			if ( function_exists( 'flavor_like_get_option' ) && class_exists( 'Flavor_Like_Pro' ) ) {
-				flavor_like_add_inline_script_data(
-					FLAVOR_LIKE_PRO_DOMAIN,
-					'FlavorLikeProCommonConfig',
-					array(
-						'AjaxUrl' => admin_url( 'admin-ajax.php' ),
-						'Nonce'   => wp_create_nonce( FLAVOR_LIKE_PRO_DOMAIN ),
-						'ViewTracking' => array(
-							'enabledTypes' => false,
-						),
-					)
-				);
-			}
-
-			// Add initialization script for Pro
-			wp_add_inline_script( FLAVOR_LIKE_PRO_DOMAIN, flavor_like_get_iframe_init_script(), 'after' );
-			return;
-		}
-	}
-
 	// Check if already enqueued by main class
 	if ( wp_script_is( 'flavor_like', 'enqueued' ) || wp_script_is( 'flavor_like', 'registered' ) ) {
 		// Still add initialization script even if already enqueued

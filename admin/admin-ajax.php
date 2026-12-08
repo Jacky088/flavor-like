@@ -193,7 +193,7 @@ add_action('wp_ajax_flavor_like_delete_history_api','flavor_like_delete_history_
  * @return void
  */
 function flavor_like_localization_api(){
-	if( ! current_user_can( flavor_like_get_user_access_capability('stats') ) ){
+	if( ! current_user_can( flavor_like_get_user_access_capability('stats') ) || ! flavor_like_is_valid_nonce( FLAVOR_LIKE_SLUG ) ){
 		wp_send_json_error( esc_html__( 'Error: You do not have permission to do that.', 'flavor-like' ) );
 	}
 

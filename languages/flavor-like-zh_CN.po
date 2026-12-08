@@ -3,7 +3,7 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: Flavor Like 1.1.0"
+"Project-Id-Version: Flavor Like 1.1.1"
 "Report-Msgid-Bugs-To: https://github.com/Jacky088/flavor-like\n"
 "Last-Translator: 木木\n"
 "Language-Team: 木木\n"
